@@ -103,3 +103,7 @@ header,#dock,#drawer,#date,#tileInspector,#msg,#buildContext{color:var(--hud-ivo
 @media(min-width:700px) and (max-width:1120px){#dock{max-width:calc(100% - 330px)!important;flex-wrap:wrap!important;justify-content:center!important}#drawer[data-mode=build]{bottom:calc(var(--bottom) + 96px)!important}#buildContext{bottom:calc(var(--bottom) + 96px)!important}#tileInspector{bottom:calc(var(--bottom) + 100px)!important}}
 @media(min-width:700px) and (max-width:860px){#dock button[data-category] svg{display:none}#dock button[data-category]{padding:6px 5px!important}}
 @media(max-width:699px){#dock button[data-category]{padding:5px 4px!important;font-size:11px!important}#dock button[data-category] svg{width:13px;height:13px}#stats .resource strong{font-size:13px!important}#stats .resource{min-height:35px!important}#stats .resource small{font-size:9px!important}#drawer[data-mode=build],#buildContext{bottom:calc(var(--bottom) + 165px)!important}#camera{bottom:calc(var(--bottom) + 175px)!important}}
+
+/* Popup clearance checked in an isolated Chromium layout fixture. */
+@media(min-width:1121px){#drawer[data-mode=build]{width:min(710px,calc(100% - 640px))!important;bottom:calc(var(--bottom) + 58px)!important}#buildContext{bottom:calc(var(--bottom) + 58px)!important}}
+@media(min-width:700px) and (max-width:1120px){#drawer[data-mode=build],#buildContext{bottom:calc(var(--bottom) + 102px)!important}#drawer[data-mode=manage],#drawer[data-mode=menu]{max-height:calc(100dvh - 195px)!important}}
