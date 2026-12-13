@@ -14,13 +14,13 @@ const dummy=new T.Object3D(),root=new T.Object3D(),combined=new T.Matrix4(),tint
 const palette=[0xe8d9b9,0xb36c48,0x668b89,0x8d9b62,0xd5b16d,0x9a777c];
 function roadEntrance(i){return footprint(i).flatMap(k=>[k,...adj(k)].filter(j=>roads.has(j)&&passable(k,j)))[0]}
 function citizenPath(p,destination=p.job>=0?p.job:H){
- let home=p.home>=0?p.home:H,key=home+':'+destination,cached=citizenRoutes.get(key);if(cached)return cached;
- let start=roadEntrance(home),end=roadEntrance(destination);
+ let home=p.home>=0?p.home:H,key=home+':'+destination+':'+!!p.builder,cached=citizenRoutes.get(key);if(cached)return cached;
+ let start=roadEntrance(home),approach=p.builder?builderApproach(destination):null,end=approach?approach.findLast(i=>roads.has(i)):roadEntrance(destination);
  if(start===undefined||end===undefined)return [H];
  let q=[start],prev=new Map([[start,-1]]);
  for(let k=0;k<q.length&&!prev.has(end);k++)for(let j of adj(q[k]))if(roads.has(j)&&!prev.has(j)&&passable(q[k],j)){prev.set(j,q[k]);q.push(j)}
  let path=[];if(prev.has(end)){for(let j=end;j!==-1;j=prev.get(j))path.unshift(j)}
- if(!path.length)path=[start];citizenRoutes.set(key,path);return path
+ if(!path.length)path=[start];if(approach&&path.at(-1)===end)path.push(...approach.slice(approach.lastIndexOf(end)+1));citizenRoutes.set(key,path);return path
 }
 let services=[];
 function routine(p,time){let task=s.harvestTasks?.[p.id];if(task){let path=task.path,l=path.length-1,f=Math.min(1,task.time/task.travel),back=task.stage==='back',u=task.stage==='chop'?l:l*(back?1-f:f);return {path,l,u,back,moving:task.stage!=='chop',state:task.stage==='chop'?'Chopping':back?'Carrying resources':'Harvesting'}}
