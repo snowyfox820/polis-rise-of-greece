@@ -18,11 +18,11 @@ function generateWorld(n,seed,kind,options={}){
  if(a.r>=8&&rand()<rivers){let ang=a.angle,co=Math.cos(ang),si=Math.sin(ang);for(let i=0;i<tiles.length;i++){let dx=i%n-a.x,dy=(i/n|0)-a.y,v=dx*co+dy*si,u=-dx*si+dy*co;if(Math.hypot(dx,dy)<a.r+1&&Math.abs(u-Math.sin(v*.35+a.phase)*1.4)<1.05+rivers*.6&&v>-.25*a.r){tiles[i].land=false;tiles[i].forest=false;tiles[i].ore=false}}}}
  for(let t of tiles)t.stoneDeposit=t.land&&!t.ore&&rand()<minerals*.045;
  let hall=null;
- return {tiles,seed,kind,size:n,hall,founding:true,worldOptions:{islands:count,land,rivers,lakes,forest,minerals},food:0,wood:0,stone:0,gold:0,happy:80,month:0,wins:0,tax:1,nextId:13,people:Array.from({length:12},(_,i)=>({id:i+1,age:i<10?20+i*3:5+i}))}
+ return {tiles,seed,kind,size:n,hall,founding:true,worldOptions:{islands:count,land,rivers,lakes,forest,minerals,ai:Math.round(clampOption(options.ai,0,count-1,0))},food:0,wood:0,stone:0,gold:0,happy:80,month:0,wins:0,tax:1,nextId:13,people:Array.from({length:12},(_,i)=>({id:i+1,age:i<10?20+i*3:5+i}))}
 }
 
 function foundingReach(city,i,radius=7){let n=city.size,seen=new Set([i]),q=[i],dist=new Map([[i,0]]);for(let k=0;k<q.length;k++){let j=q[k],x=j%n,y=j/n|0;if(dist.get(j)>=radius)continue;for(let [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){let v=b*n+a;if(a<0||a>=n||b<0||b>=n||seen.has(v)||!city.tiles[v].land)continue;seen.add(v);q.push(v);dist.set(v,dist.get(j)+1)}}return q}
 function foundingSite(city,i){let n=city.size,t=city.tiles[i];if(!Number.isInteger(i)||!t?.land||t.ore||t.stoneDeposit)return false;let x=i%n,y=i/n|0;return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&a<n&&b>=0&&b<n&&city.tiles[b*n+a].land).length>=3}
-function foundCity(city,i){if(!foundingSite(city,i))return false;city.hall=i;city.tiles[i].b='hall';city.tiles[i].forest=false;city.harvestQueue=[];let reach=foundingReach(city,i).filter(j=>j!==i),trees=reach.filter(j=>city.tiles[j].forest&&!city.tiles[j].ore&&!city.tiles[j].stoneDeposit),stones=reach.filter(j=>city.tiles[j].stoneDeposit);return true}
+function foundCity(city,i){if(!foundingSite(city,i))return false;city.hall=i;city.tiles[i].b='hall';city.tiles[i].forest=false;city.harvestQueue=[];seedIslandKingdoms(city);let reach=foundingReach(city,i).filter(j=>j!==i),trees=reach.filter(j=>city.tiles[j].forest&&!city.tiles[j].ore&&!city.tiles[j].stoneDeposit),stones=reach.filter(j=>city.tiles[j].stoneDeposit);return true}
 
 function foundingWarning(city,i){let reach=foundingReach(city,i),trees=reach.filter(j=>j!==i&&city.tiles[j].forest&&!city.tiles[j].ore&&!city.tiles[j].stoneDeposit).length,stone=reach.filter(j=>city.tiles[j].stoneDeposit).length;return {trees,stone,space:reach.length,warning:trees<3||stone<2||reach.length<18}}
