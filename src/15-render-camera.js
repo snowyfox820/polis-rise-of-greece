@@ -4,7 +4,7 @@ function rotatedPan(x,y,delta){let v=y/.65,co=Math.cos(delta),si=Math.sin(delta)
 function rotateView(next,base={rotation,ox,oy}){let p=rotatedPan(base.ox,base.oy,next-base.rotation);rotation=next;ox=p.ox;oy=p.oy}
 function focusTile(i){if(!Number.isInteger(i)||!s.tiles[i])return;let angle=rotation+Math.PI/4,x=i%N-C,z0=(i/N|0)-C;z=Math.max(z,Math.min(2.4,Math.max(.7,Math.min(W,V)/240)));let scale=24*z;ox=-(x*Math.cos(angle)-z0*Math.sin(angle))*scale;oy=-(x*Math.sin(angle)+z0*Math.cos(angle))*scale*.65;inspect=i;draw()}
 function fit(){z=Math.min(W/(24*N*1.6),V/(24*N*1.48));ox=oy=0;draw()}
-function resize(){let r=c.getBoundingClientRect(),first=!W||!V;W=r.width;V=r.height;if(!W||!V)return;renderer.setSize(W,V,false);if(first)fit();else draw()}
+function resize(){let r=c.getBoundingClientRect(),first=!W||!V;W=r.width;V=r.height;if(!W||!V)return;let ratio=qualityRatio();if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderRatio=ratio;renderer.setSize(W,V,false);if(first)fit();else draw()}
 function zoomAt(n,x=W/2,y=V/2){let old=z;z=Math.max(.06,Math.min(7,n));let ratio=z/old;ox=x-W/2-(x-W/2-ox)*ratio;oy=y-V/2-(y-V/2-oy)*ratio;draw()}
 function point(e){let r=c.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 let mouseDrag=null;
