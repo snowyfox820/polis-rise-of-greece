@@ -1,0 +1,1 @@
+function save(){if(saveBlocked){say('Autosave blocked: recover or select another save slot first.');return false}try{let raw=encodeSave(s,cityName,{rotation,z,ox,oy,speed});writeSlot(activeSlot,raw);localStorage.setItem('polis.active',String(activeSlot));return true}catch(e){say('Warning: save failed. Existing save retained where possible; export a copy.');return false}}
