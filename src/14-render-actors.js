@@ -23,7 +23,7 @@ function citizenPath(p,destination=p.job>=0?p.job:H){
  if(!path.length)path=[start];if(approach&&path.at(-1)===end)path.push(...approach.slice(approach.lastIndexOf(end)+1));citizenRoutes.set(key,path);return path
 }
 let services=[];
-function routine(p,time){let task=s.harvestTasks?.[p.id];if(task){let path=task.path,l=path.length-1,f=Math.min(1,task.time/task.travel),back=task.stage==='back',u=task.stage==='chop'?l:l*(back?1-f:f);return {path,l,u,back,moving:task.stage!=='chop',state:task.stage==='chop'?'Chopping':back?'Carrying resources':'Harvesting'}}
+function routine(p,time){let task=s.harvestTasks?.[p.id]||s.forestryTasks?.[p.id];if(task){let path=task.path,l=path.length-1,f=Math.min(1,task.time/task.travel),back=task.stage==='back',u=task.stage==='chop'?l:l*(back?1-f:f);return {path,l,u,back,moving:task.stage!=='chop',state:task.stage==='chop'?(task.mode==='plant'?'Planting':'Chopping'):back?'Carrying resources':'Harvesting'}}
  let trip=s.foodTrips?.[p.id];if(trip?.month===s.month&&trip.path?.length&&trip.path.every(i=>roads.has(i))){let l=trip.path.length-1,f=Math.max(0,Math.min(1,clock/MONTH_SECONDS)),out=f<.5,u=l*(out?f*2:(1-f)*2);return {path:trip.path,l,u,back:!out,moving:l>0,state:trip.activity}}let working=p.job>=0, service=services.length?services[p.id%services.length]:H;
  let dest=working?p.job:service,path=citizenPath(p,dest),l=path.length-1;if(working&&s.tiles[p.job]?.b==='farm')return {path:[p.job],l:0,u:0,back:false,moving:false,state:'Farming'};
  let travel=Math.max(1,l/.8/roadSpeed(path)),rest=working?4:3,home=working?3:p.age<16?9:7;
@@ -42,7 +42,7 @@ function animateCitizens(){
  for(let k=0;k<count;k++){
  let p=visiblePeople[k],{path,l,u,back,moving,state}=routine(p,phase);p.activity=state;let rate=.8;
  let n=Math.floor(u),i=path[n]??H,j=path[Math.min(n+1,l)]??i,t=u-n;if(!isDiscovered(t<.5?i:j))continue;let dx=j%N-i%N,dz=(j/N|0)-(i/N|0),heading=Math.atan2(dx,dz)+(back?Math.PI:0);
- let lane=(back?-.12:.12)+((p.id%3)-1)*.045,walk=moving?Math.sin(phase*rate*19+p.id):state==='Chopping'?Math.sin(phase*12):0,scale=p.age<16?.68:p.age>65?.93:1;
+ let lane=(back?-.12:.12)+((p.id%3)-1)*.045,walk=moving?Math.sin(phase*rate*19+p.id):(state==='Chopping'||state==='Planting')?Math.sin(phase*12):0,scale=p.age<16?.68:p.age>65?.93:1;
  root.position.set(i%N-C+dx*t+Math.cos(heading)*lane,heightAt(i)*(1-t)+heightAt(j)*t+.026+Math.abs(walk)*.012,(i/N|0)-C+dz*t-Math.sin(heading)*lane);let cell=Math.round(root.position.x*8)+','+Math.round(root.position.z*8),crowd=occupied.get(cell)||0;occupied.set(cell,crowd+1);if(crowd){root.position.x+=Math.cos(heading)*Math.min(.16,crowd*.045);root.position.z-=Math.sin(heading)*Math.min(.16,crowd*.045)}if(!actorInView(root.position.x,root.position.z,root.position.y))continue;let renderIndex=rendered++;root.rotation.y=heading;root.scale.setScalar(scale);root.updateMatrix();
  for(let v=0;v<(simple?2:citizenParts.length);v++){let [geo,w,h,d,x,y,z,kind]=citizenParts[v],swing=v===3||v===6?walk:v===4||v===5?-walk:0;dummy.position.set(x,y,z+swing*.035);dummy.rotation.set(swing*.65,0,0);dummy.scale.set(w,h,d);dummy.updateMatrix();combined.multiplyMatrices(root.matrix,dummy.matrix);let m=citizenBatches[v];m.setMatrixAt(renderIndex,combined);tint.setHex(kind==='cloth'?(p.builder?0xc18a45:palette[(p.job>=0?p.job:p.id)%palette.length]):kind==='skin'?[0xc99770,0xe1b48b,0xad7957][p.id%3]:kind==='hair'?[0x503b29,0x342b24,0x796044][p.id%3]:0x765438);m.setColorAt(renderIndex,tint)}
  }
